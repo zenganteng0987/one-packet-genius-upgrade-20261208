@@ -1,21 +1,35 @@
-// One Packet, One Genius Upgrade
-// A single sentence entry: the one addition that lifts instant noodles
-// from flat and salty to bright, aromatic, and restaurant-grade.
+// One Packet, One Genius Upgrade — V2
+// The upgrade: bloom the seasoning packet itself in brown butter,
+// turning powdered flavour into a glossy, nutty sauce.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-const entryPath = "/output/entry.txt";
+const OUTPUT_PATH = "/output/entry.txt";
+const MAX_CHARACTERS = 180;
 
 const sentence =
-  "Stir in half a teaspoon of yuzu kosho and the flat, salty broth snaps awake—bright citrus peel, green-chili heat, and a clean perfume clinging to every strand.";
+  "Sizzle the seasoning packet in foaming brown butter until it smells of hazelnuts, then toss the noodles through it with a splash of noodle water for a glossy sauce that clings.";
 
-function writeEntry(): void {
-  if (sentence.length > 180) {
-    throw new Error(`Entry sentence is ${sentence.length} characters; limit is 180.`);
+function assertValid(text: string): void {
+  if (text.trim().length === 0) {
+    throw new Error("Entry sentence must not be empty.");
   }
-  mkdirSync(dirname(entryPath), { recursive: true });
-  writeFileSync(entryPath, sentence + "\n", "utf8");
+  if (text.length > MAX_CHARACTERS) {
+    throw new Error(
+      `Entry sentence is ${text.length} characters; the limit is ${MAX_CHARACTERS}.`,
+    );
+  }
+  const sentenceEndings = text.match(/[.!?]/g) ?? [];
+  if (sentenceEndings.length !== 1 || !text.endsWith(".")) {
+    throw new Error("Entry must be exactly one sentence.");
+  }
 }
 
-writeEntry();
+function main(): void {
+  assertValid(sentence);
+  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+  writeFileSync(OUTPUT_PATH, `${sentence}\n`, "utf8");
+}
+
+main();
